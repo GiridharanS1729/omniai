@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schema.tauri.app/config/2/capability",
+  "identifier": "mobile",
+  "description": "Mobile capabilities",
+  "platforms": ["android", "iOS"],
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-focus",
+    "core:event:default",
+    "core:app:default",
+    "core:path:default",
+    "opener:default",
+    "store:default",
+    "notification:default",
+    "clipboard-manager:default",
+    "dialog:default",
+    "os:default",
+    "log:default",
+    "fs:scope-appdata-recursive",
+    "fs:scope-temp-recursive",
+    "fs:allow-app-write-recursive",
+    "fs:allow-appdata-read-recursive"
+  ]
+}

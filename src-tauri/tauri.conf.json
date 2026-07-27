@@ -1,0 +1,71 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "OmniAI",
+  "version": "0.1.0",
+  "identifier": "app.omniai.assistant",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "OmniAI",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600,
+        "decorations": true,
+        "alwaysOnTop": true,
+        "visible": true,
+        "resizable": true,
+        "center": true
+      },
+      {
+        "label": "overlay",
+        "title": "OmniAI Assistant",
+        "width": 680,
+        "height": 80,
+        "minWidth": 500,
+        "minHeight": 60,
+        "maxWidth": 900,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "visible": false,
+        "resizable": true,
+        "center": true,
+        "skipTaskbar": true,
+        "shadow": true,
+        "transparent": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: https://asset.localhost blob: data:; connect-src 'self' ipc: http://ipc.localhost"
+    },
+    "trayIcon": {
+      "iconPath": "icons/tray-icon.png",
+      "iconAsTemplate": true,
+      "menuOnLeftClick": false,
+      "title": "OmniAI",
+      "tooltip": "OmniAI Assistant"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "Productivity",
+    "shortDescription": "Privacy-first AI assistant",
+    "longDescription": "OmniAI is a privacy-first, cross-platform AI assistant that supports multiple AI providers including Gemini, OpenAI, Anthropic, and local models.",
+    "copyright": "OmniAI"
+  }
+}

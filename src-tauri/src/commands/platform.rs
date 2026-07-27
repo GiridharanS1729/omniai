@@ -1,0 +1,66 @@
+use tauri::{AppHandle, Emitter, Manager};
+
+use crate::error::PublicError;
+
+/// Show the overlay window
+#[tauri::command]
+pub async fn show_overlay(app: AppHandle) -> Result<(), PublicError> {
+    if let Some(window) = app.get_webview_window("overlay") {
+        window.show().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+        window.set_focus().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+    }
+    Ok(())
+}
+
+/// Hide the overlay window
+#[tauri::command]
+pub async fn hide_overlay(app: AppHandle) -> Result<(), PublicError> {
+    if let Some(window) = app.get_webview_window("overlay") {
+        window.hide().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+    }
+    Ok(())
+}
+
+/// Toggle overlay visibility
+#[tauri::command]
+pub async fn toggle_overlay(app: AppHandle) -> Result<(), PublicError> {
+    if let Some(window) = app.get_webview_window("overlay") {
+        if window.is_visible().unwrap_or(false) {
+            if window.is_focused().unwrap_or(false) {
+                window.hide().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+            } else {
+                window.set_focus().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+            }
+        } else {
+            window.show().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+            window.set_focus().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+        }
+    }
+    Ok(())
+}
+
+/// Show the main window
+#[tauri::command]
+pub async fn show_main_window(app: AppHandle) -> Result<(), PublicError> {
+    if let Some(window) = app.get_webview_window("main") {
+        window.set_always_on_top(true).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+        window.show().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+        window.emit("app-activated", ()).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+        window.set_focus().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+    }
+    Ok(())
+}
+
+/// Get the current platform identifier
+#[tauri::command]
+pub fn get_platform() -> String {
+    if cfg!(target_os = "macos") {
+        "macos".to_string()
+    } else if cfg!(target_os = "windows") {
+        "windows".to_string()
+    } else if cfg!(target_os = "android") {
+        "android".to_string()
+    } else {
+        "unknown".to_string()
+    }
+}
