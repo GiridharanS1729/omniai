@@ -42,11 +42,7 @@ pub async fn toggle_overlay(app: AppHandle) -> Result<(), PublicError> {
 /// Show the main window
 #[tauri::command]
 pub async fn show_main_window(app: AppHandle) -> Result<(), PublicError> {
-    #[cfg(target_os = "macos")]
-    app.show().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
-
     if let Some(window) = app.get_webview_window("main") {
-        window.set_visible_on_all_workspaces(true).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
         window.set_always_on_top(true).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
         window.set_size(LogicalSize::new(720.0, 700.0)).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
         if let Ok(cursor) = window.cursor_position() {
@@ -58,9 +54,35 @@ pub async fn show_main_window(app: AppHandle) -> Result<(), PublicError> {
                 window.set_position(PhysicalPosition::new(x, y)).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
             }
         }
-        window.show().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
-        window.unminimize().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
-        window.set_focus().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+        #[cfg(target_os = "macos")]
+        {
+            app.show().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+            let ns_window = window.ns_window()
+                .map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))? as usize;
+            app.run_on_main_thread(move || unsafe {
+                use objc2_app_kit::{NSWindow, NSWindowCollectionBehavior};
+
+                let window = &*(ns_window as *mut NSWindow);
+                window.orderOut(None);
+                let mut behavior = window.collectionBehavior();
+                behavior.remove(NSWindowCollectionBehavior::CanJoinAllSpaces);
+                behavior.insert(NSWindowCollectionBehavior::MoveToActiveSpace);
+                behavior.insert(NSWindowCollectionBehavior::FullScreenAuxiliary);
+                window.setCollectionBehavior(behavior);
+                if window.isMiniaturized() {
+                    window.deminiaturize(None);
+                }
+                window.makeKeyAndOrderFront(None);
+                window.orderFrontRegardless();
+            })
+            .map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            window.show().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+            window.unminimize().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+            window.set_focus().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+        }
     }
     Ok(())
 }

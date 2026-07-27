@@ -44,6 +44,9 @@ pub fn run() {
             }
         })
         .setup(|app| {
+            #[cfg(target_os = "macos")]
+            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+
             // Resolve the app data directory for the SQLite database
             let app_data_dir = app.path().app_data_dir()
                 .expect("Failed to get app data directory");

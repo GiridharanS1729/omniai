@@ -88,7 +88,7 @@ bytes = "1"
 pin-project-lite = "0.2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
-# macOS-specific dependencies can be added as needed
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSWindow"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 # Windows-specific dependencies can be added as needed

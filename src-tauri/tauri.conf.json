@@ -20,7 +20,6 @@
         "minHeight": 500,
         "decorations": true,
         "alwaysOnTop": true,
-        "visibleOnAllWorkspaces": true,
         "visible": true,
         "resizable": true,
         "center": true
