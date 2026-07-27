@@ -1,4 +1,4 @@
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition};
 
 use crate::error::PublicError;
 
@@ -48,6 +48,16 @@ pub async fn show_main_window(app: AppHandle) -> Result<(), PublicError> {
     if let Some(window) = app.get_webview_window("main") {
         window.set_visible_on_all_workspaces(true).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
         window.set_always_on_top(true).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+        window.set_size(LogicalSize::new(720.0, 700.0)).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+        if let Ok(cursor) = window.cursor_position() {
+            if let Ok(Some(monitor)) = window.monitor_from_point(cursor.x, cursor.y) {
+                let scale = monitor.scale_factor();
+                let window_width = (720.0 * scale) as i32;
+                let x = monitor.position().x + (monitor.size().width as i32 - window_width) / 2;
+                let y = monitor.position().y + (40.0 * scale) as i32;
+                window.set_position(PhysicalPosition::new(x, y)).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
+            }
+        }
         window.show().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
         window.unminimize().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
         window.set_focus().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
