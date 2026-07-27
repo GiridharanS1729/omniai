@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { useQueryClient } from "@tanstack/react-query";
 import { commands } from "@/lib/tauri/commands";
@@ -25,22 +24,10 @@ export function MainWindow() {
   }, [queryClient, setActiveConversation]);
 
   useEffect(() => {
-    if (getCurrentWebviewWindow().label !== "main") return;
-
-    const activate = () => {
-      setView("chat");
-      if (openNewChatOnActivate) void createNewChat();
-    };
-
-    const unlisten = listen("app-activated", activate);
-    if (!initialized.current) {
-      initialized.current = true;
-      activate();
-    }
-
-    return () => {
-      unlisten.then((stop) => stop());
-    };
+    if (getCurrentWebviewWindow().label !== "main" || initialized.current) return;
+    initialized.current = true;
+    setView("chat");
+    if (openNewChatOnActivate) void createNewChat();
   }, [createNewChat, openNewChatOnActivate]);
 
   return (

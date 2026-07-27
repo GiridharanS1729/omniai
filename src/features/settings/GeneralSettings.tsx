@@ -38,7 +38,7 @@ export function GeneralSettings() {
 
       <SettingRow
         label="New chat on open"
-        description="Start a new chat from the shortcut or menu bar"
+        description="Start a new chat when OmniAI launches"
       >
         <ToggleSwitch
           checked={openNewChatOnActivate}

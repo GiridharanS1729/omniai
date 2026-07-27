@@ -1,4 +1,4 @@
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Manager};
 
 use crate::error::PublicError;
 
@@ -49,7 +49,6 @@ pub async fn show_main_window(app: AppHandle) -> Result<(), PublicError> {
         window.set_always_on_top(true).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
         window.show().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
         window.unminimize().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
-        window.emit("app-activated", ()).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
         window.set_focus().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
     }
     Ok(())
