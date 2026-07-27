@@ -46,6 +46,7 @@ pub async fn show_main_window(app: AppHandle) -> Result<(), PublicError> {
     app.show().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
 
     if let Some(window) = app.get_webview_window("main") {
+        window.set_visible_on_all_workspaces(true).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
         window.set_always_on_top(true).map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
         window.show().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
         window.unminimize().map_err(|e| PublicError::new("PLATFORM_ERROR", "Window Error", e.to_string()))?;
